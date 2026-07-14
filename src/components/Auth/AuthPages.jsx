@@ -10,6 +10,7 @@ export default function AuthPages({ onNavigate }) {
   // Login fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [patientName, setPatientName] = useState('');
   const [loginError, setLoginError] = useState('');
 
   // Sign up fields (Patient registration)
@@ -50,7 +51,11 @@ export default function AuthPages({ onNavigate }) {
       return;
     }
     setLoginError('');
-    const success = login(email, password, role);
+    if (role === 'Patient' && !patientName.trim()) {
+      setLoginError('Please enter your full name.');
+      return;
+    }
+    const success = login(email, password, role, patientName);
     if (success) {
       // Direct user to role dashboard
       if (role === 'Admin') onNavigate('admin-dashboard', 'overview');
@@ -116,6 +121,7 @@ export default function AuthPages({ onNavigate }) {
                     setRole(r);
                     setEmail('');
                     setPassword('');
+                    setPatientName('');
                   }}
                   style={{
                     ...styles.tabBtn,
@@ -146,6 +152,24 @@ export default function AuthPages({ onNavigate }) {
                   />
                 </div>
               </div>
+
+              {/* Full Name — only shown for Patient role */}
+              {role === 'Patient' && (
+                <div className="form-group">
+                  <label className="form-label">Your Full Name</label>
+                  <div style={styles.inputIconWrapper}>
+                    <User size={16} style={styles.inputIcon} />
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="e.g. Rahul Nair"
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      style={styles.inputControl}
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="form-group">
                 <label className="form-label">Password</label>

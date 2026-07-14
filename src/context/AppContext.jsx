@@ -217,7 +217,7 @@ export const AppProvider = ({ children }) => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const login = (email, password, role) => {
+  const login = (email, password, role, displayName = '') => {
     let mockUser = { email, role };
     if (role === 'Admin') {
       mockUser.name = 'Administrator';
@@ -242,11 +242,29 @@ export const AppProvider = ({ children }) => {
       mockUser.name = 'Receptionist Sarah';
       mockUser.id = 'rec-1';
     } else {
-      const matchPat = patients.find(p => p.email.toLowerCase() === email.toLowerCase()) || patients[0];
-      mockUser.name = matchPat.name;
-      mockUser.id = matchPat.id;
-      mockUser.bloodType = matchPat.bloodType;
-      mockUser.qrCode = matchPat.qrCode;
+      // Patient: match by email first
+      const matchPat = patients.find(p => p.email.toLowerCase() === email.toLowerCase());
+      if (matchPat) {
+        // Known patient — use their registered profile
+        mockUser.name = matchPat.name;
+        mockUser.id = matchPat.id;
+        mockUser.bloodType = matchPat.bloodType;
+        mockUser.qrCode = matchPat.qrCode;
+        mockUser.age = matchPat.age;
+        mockUser.phone = matchPat.phone;
+        mockUser.address = matchPat.address;
+        mockUser.gender = matchPat.gender;
+      } else {
+        // New / unregistered patient — use their provided name
+        const newId = `pat-${Date.now()}`;
+        const nameToUse = displayName.trim() ||
+          email.split('@')[0].replace(/[._\-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        mockUser.name = nameToUse;
+        mockUser.id = newId;
+        mockUser.bloodType = '—';
+        mockUser.qrCode = `SANJEEVANI-${newId.toUpperCase()}`;
+        mockUser.isNewPatient = true;
+      }
     }
     setUser(mockUser);
     addNotification(`Logged in successfully as ${mockUser.name} (${role})`, 'success');
