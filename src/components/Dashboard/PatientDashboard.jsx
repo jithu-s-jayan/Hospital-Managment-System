@@ -31,8 +31,21 @@ export default function PatientDashboard({ currentTab }) {
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCVV, setCardCVV] = useState('');
 
-  // Search full details of the logged-in patient
-  const patientDetails = patients.find(p => p.id === user.id) || patients[0];
+  // Build patient profile using the logged-in user object as source of truth.
+  // Fall back to matched patient record only for extra fields (age, address, phone).
+  const matchedRecord = patients.find(p => p.id === user.id);
+  const patientDetails = {
+    name:      user.name        || matchedRecord?.name     || '—',
+    id:        user.id          || matchedRecord?.id        || '—',
+    bloodType: user.bloodType   || matchedRecord?.bloodType || '—',
+    qrCode:    user.qrCode      || matchedRecord?.qrCode    || `SANJEEVANI-${user.id}`,
+    age:       user.age         || matchedRecord?.age       || '—',
+    gender:    user.gender      || matchedRecord?.gender    || '—',
+    phone:     user.phone       || matchedRecord?.phone     || '—',
+    email:     user.email       || matchedRecord?.email     || '—',
+    address:   user.address     || matchedRecord?.address   || '—',
+  };
+
 
   // Find info pertaining strictly to this logged-in Patient
   const myAppointments = appointments.filter(apt => apt.patientId === user.id);
